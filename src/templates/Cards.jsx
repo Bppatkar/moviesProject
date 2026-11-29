@@ -14,7 +14,7 @@ const Cards = ({ data, title }) => {
 
       <div className="grid grid-cols-2 justify-items-center gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
         {data.map((item) => (
-          <MediaCard key={item.id} item={item} />
+          <MediaCard key={`${item.media_type || "movie"}-${item.id}`} item={item} />
         ))}
       </div>
     </div>

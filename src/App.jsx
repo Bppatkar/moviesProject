@@ -7,6 +7,8 @@ import Popular from "./components/Popular";
 import Movies from "./components/Movies";
 import TvShows from "./components/TvShows";
 import People from "./components/People";
+import About from "./components/About";
+import Contact from "./components/Contact";
 
 const App = () => {
   return (
@@ -18,6 +20,8 @@ const App = () => {
         <Route path="/movies" element={<Movies />} />
         <Route path="/tv-shows" element={<TvShows />} />
         <Route path="/people" element={<People />} />
+        <Route path='/about' element={<About />} />
+        <Route path='/contact' element={<Contact />} />
       </Route>
     </Routes>
   );

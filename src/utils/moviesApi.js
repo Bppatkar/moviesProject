@@ -54,26 +54,82 @@ export const trendingWithCategoryandDuration = async (category =
   }
 }
 
-export const popularWithCategory = async (category = "all") => {
+export const popularWithCategory = async (category = "all", page = 1) => {
   try {
     if (category === "all") {
       const [movies, tvShows] = await Promise.all([
-        tmdbApi.get("/movie/popular"),
-        tmdbApi.get("/tv/popular"),
+        tmdbApi.get("/movie/popular", { params: { page } }),
+        tmdbApi.get("/tv/popular", { params: { page } }),
       ]);
-      return [
-        ...movies.data.results.map((item) => ({ ...item, media_type: "movie" })),
-        ...tvShows.data.results.map((item) => ({ ...item, media_type: "tv" })),
-      ];
+      return {
+        results: [
+          ...movies.data.results.map((item) => ({ ...item, media_type: "movie" })),
+          ...tvShows.data.results.map((item) => ({ ...item, media_type: "tv" })),
+        ],
+        totalPages: Math.max(
+          movies.data.total_pages || 1,
+          tvShows.data.total_pages || 1
+        ),
+      };
     }
 
-    const { data } = await tmdbApi.get(`/${category}/popular`);
-    return (data.results || []).map((item) => ({
-      ...item,
-      media_type: category,
-    }));
+    const { data } = await tmdbApi.get(`/${category}/popular`, {
+      params: { page },
+    });
+    return {
+      results: (data.results || []).map((item) => ({
+        ...item,
+        media_type: category,
+      })),
+      totalPages: data.total_pages || 1,
+    };
   } catch (error) {
     console.error("TMDB Popular Error:", error.response?.data || error.message);
-    return [];
+    return { results: [], totalPages: 1 };
   }
 };
+
+export const getMoviesWithCategoryandPage = async (category = "now_playing", page = 1) => {
+  try {
+    const { data } = await tmdbApi.get(`/movie/${category}`, {
+      params: { page },
+    });
+
+    return {
+      results: data.results || [],
+      totalPages: data.total_pages || 1,
+    };
+  } catch (error) {
+    console.error("TMDB Error:", error.response?.data || error.message);
+    return { results: [], totalPages: 1 };
+  }
+};
+
+export const getTvShowsWithCategoryandPage = async (category = "popular", page = 1) => {
+  try {
+    const { data } = await tmdbApi.get(`/tv/${category}`, {
+      params: { page },
+    });
+
+    return {
+      results: (data.results || []).map((item) => ({
+        ...item,
+        media_type: "tv",
+      })),
+      totalPages: data.total_pages || 1,
+    };
+  } catch (error) {
+    console.error("TMDB TV Error:", error.response?.data || error.message);
+    return { results: [], totalPages: 1 };
+  }
+};
+
+export const getPersonsDetails = async () => {
+  try {
+    const { data } = await tmdbApi.get(`/person/popular`);
+    return data.results || [];
+  } catch (error) {
+    console.error("TMDB Person Error:", error.response?.data || error.message);
+    return [];
+  }
+}
